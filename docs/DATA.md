@@ -1,10 +1,10 @@
 # SmartJourney AI — India Seed Data Reference
 
-> Every number here comes from [`research_notes/…/free_apis_and_india_transport_data.md`](../research_notes/SmartJourney%20AI%20hackathon%20plan/free_apis_and_india_transport_data.md) and [`competitors_and_demo_strategy.md`](../research_notes/SmartJourney%20AI%20hackathon%20plan/competitors_and_demo_strategy.md) (research date 11 Dec 2026). Those notes were built from **search-result snippets**, not full page reads. Before quoting a number on a slide, open the source. Open checks are listed in [VERIFY.md](VERIFY.md).
+> These numbers were collected on 11 Dec 2026, mostly from **search-result snippets**, not full page reads, so open the source before quoting one on a slide. They were the starting point: what the app charges today is in `data/seed/<city>/tariffs.json`, and [reports/semifinal-fare-evidence.md](../reports/semifinal-fare-evidence.md) lists what is still unconfirmed in each city.
 >
 > Legend: **OFFICIAL** = government-notified tariff (reported) · **REPORTED** = press report, may conflict · **ESTIMATE** = our assumption / derived, ship with `estimated: true` → UI shows "~₹ est."
 
-Hero city: **Bengaluru**. Second city (optional / semi-final): **Delhi**.
+Hero city: **Bengaluru**. The app prices rides in **35 cities** (see [Other cities](#other-cities-t71-t72)); this page covers the research for Bengaluru and Delhi.
 
 ---
 
@@ -152,29 +152,20 @@ Use one basis (g/pkm, state occupancy assumptions in a tooltip). Badge: "Saved X
 
 ---
 
-## 8. Proposed seed files
+## 8. Seed files
 
 ```
-data/seed/
-  common/
-    co2_factors.json          # per mode g/pkm + provenance
-    sources.json              # id → {title, url, publisher, publishedOrEffective, accessed}
-  bengaluru/
-    city.json                 # center, timezone, nightWindow, bikeTaxiAllowed:false, detourFactor
-    auto_tariff.json
-    metro_fares.json          # slabs (+ alt 2026 table, activeTable)
-    metro_stations.json       # id, name, lat, lon, line(s)   ← build offline (Overpass/BMRCL), verify
-    bus_fares.json            # estimated model (+ airport bus if verified)
-    cab_estimates.json        # band + surge rules
-    speeds.json               # by mode, peak/offpeak
-    traffic_multipliers.json  # by hour → multiplier
-    landmarks.json            # ~30 POIs: airport, Indiranagar hostel area, MG Road, Cubbon Park, ...
-    places.json               # itinerary candidates: landmarkId, category, entryFeeInr (est.), typicalMinutes
-    profiles.json             # ~40 fictional companions (+ optional embeddings)
-  delhi/                      # optional / semi-final: same files
-data/cache/osrm/bengaluru/<fromId>__<toId>__<car|foot>.json
-data/fixtures/{parse,plan,transport,match}/<hash>.json
+data/seed/<city>/               # 35 cities
+  landmarks.json                # places with coordinates, aliases, metro access, public pickup flag
+  places.json                   # itinerary candidates: cost, duration, best time slots, interests
+  tariffs.json                  # auto, metro, bus, airport bus and cab fares, speeds, traffic, CO2, night rules
+  profiles.json                 # Bengaluru only: fictional riders for Match
+data/cache/osrm/<city>.json     # road distance and time for every landmark pair
+data/india/atlas.json           # states and union territories for Explore India
+data/fixtures/parse.json        # saved answers for DEMO_MODE
 ```
+
+§8.1 and §8.2 below are the **original design**, written before the build. The fares ended up together in `tariffs.json`; the schemas in use are in `src/lib/seed/schemas.ts`.
 
 ### 8.1 Common provenance wrapper
 
@@ -267,16 +258,32 @@ Rules: ~40 profiles; mix of genders/age bands/styles; ≥ 2 women students on Ai
 
 All seed files are validated by Zod at load (`src/lib/seed/load.ts`) and by one Vitest test, so a bad edit fails CI, not the demo.
 
----
+## Other cities (T71, T72)
 
-## 9. India atlas (`data/india/atlas.json`, added 16 Dec 2026)
+- Landmark coordinates: OpenStreetMap via Nominatim (© OpenStreetMap contributors, ODbL), Wikipedia coordinates where OSM had no match, and a hand-entered point for 11 places neither matched (listed in the T72 PR). Each match was accepted only within a few km of our own estimate.
+- Road distance and time between every landmark pair: OSRM table service on OSM data, stored in `data/cache/osrm/<city>.json`.
+- Entry fees, meal costs and stays: typical prices, marked `costEstimated`. Auto fares: published city notices where known (`confidence: reported`), otherwise estimates. Metro slabs only for Delhi, Hyderabad, Chennai and Kolkata.
 
-Display data for **Explore India**; it never feeds a fare, minute or CO2 number.
 
-- **Scope:** 28 states + 8 union territories (post-2019 J&K/Ladakh split, DNH&DD merged 2020; Andaman & Nicobar capital shown as Sri Vijaya Puram, renamed 2024). Each has capital, main languages, tagline, best time, famous-for, foods, festivals, a fun fact, an optional tip (inner-line permits, protected-area permits, monsoon advisories), a tile-map cell, and 4–8 cities/places.
-- **Provenance:** general knowledge written for the demo (accessed 16 Dec 2026), **not** an official source. The page and footer say "check timings, permits and advisories with official sources".
-- **Coordinates are approximate** (city centre, ~2 decimals). They are used only for the straight-line "km from home" hint, rounded to 10 km.
-- **`live`** links an atlas city to one of the 11 priced cities (`City` enum). A test asserts the live set equals the enum and each live city sits near its seeded landmarks.
-- **Tile map:** a cartogram, deliberately not a boundary map (no borders drawn), so it carries no boundary claims.
-- **Regions** follow the Zonal Councils loosely (UP/UK central, Rajasthan north, islands separate) and are for colour grouping only.
-- Validated by Zod at load and in `src/features/explore/atlas.test.ts` (counts, unique ids/codes/cells, ≥170 cities).
+### Indore, Visakhapatnam, Srinagar and Leh (added 17 Dec 2026)
+
+- **Coordinates.**
+  - Every point was checked against OpenStreetMap (Nominatim).
+  - Airports use the terminal, not the middle of the airfield. Leh's airfield point routed 11 km round the runway; the terminal gives 5 km to the bazaar.
+  - Six points OSM couldn't name were checked by reverse lookup and kept: Chappan Dukan, Srinagar's TRC, Chashme Shahi, Pari Mahal, the Hall of Fame and the Indus–Zanskar confluence.
+- **Visakhapatnam airport.** Scheduled flights moved to the new Alluri Sitarama Raju International Airport at Bhogapuram on 17 Aug 2026 ([TravelBiz Monitor](https://travelbizmonitor.com/top-stories/bhogapuram-airport-begins-operations-august-17-flights-from-visakhapatnam-to-shift/)). It is about 45 km north of the city, and the seed uses it. The old airport (INS Dega) keeps only non-scheduled flights.
+- **Auto fares:**
+
+| City | Fare used | Confidence | Source |
+|---|---|---|---|
+| Indore | ₹27 for the first 1.5 km, then ₹18/km; nights +20% | reported | [The Hitavada, Dec 2022](https://thehitavada.com/Encyc/2022/12/8/RTO-to-launch-drive-to-compel-auto-rickshaw-drivers-to-ply-by-meter.html); night surcharge from the earlier [Free Press Journal](https://www.freepressjournal.in/indore/indore-now-shell-out-more-money-to-commute-in-auto-rickshaws) report (₹20 first km, ₹17/km). No newer RTO notice found. |
+| Visakhapatnam | ₹20 for the first 1.5 km, then ₹15/km | reported | [Asianet Newsable](https://newsable.asianetnews.com/andhra-pradesh/visakhapatnam-brings-relief-to-commuters-with-digital-meters-for-autos), digital meters |
+| Srinagar | ₹40 for the first 1.5 km, then ₹20/km | estimate | No published tariff; autos run without meters |
+| Leh | not offered | — | Leh has no autos (added to `NO_AUTO_CITIES` with Darjeeling and Shimla) |
+
+- **Leh taxis.** Taxis are union-run at card rates: around ₹600 for an airport drop within about 7 km, 2025–26 ([rate list](https://discoverwithdheeraj.com/leh-ladakh-taxi-rates/)). The cab range is raised to match (₹150–250 base, ₹30–45/km), as an estimate.
+- **Leh airport leg.** There is no airport bus. Local buses towards Spituk pass the airport gate, so the airport-bus option is priced as that bus (₹20–40, long waits), with `confidence: low`.
+- **Srinagar.** The shikara ride uses the J&K Tourism 2023 card, about ₹700 per boat-hour ([IBTimes](https://ibtimes.co.in/rate-list-shikaras-dal-lake-2023-check-out-rates-fixed-by-jk-tourism-dept-details-859569)), marked estimated. Mughal garden fees (~₹24), the Tulip Garden (~₹75) and stays are typical prices.
+- **Metro.** None of the four is offered:
+  - Indore's first metro stretch is short and away from the centre.
+  - Visakhapatnam, Srinagar and Leh have no metro.

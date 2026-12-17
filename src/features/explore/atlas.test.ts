@@ -50,7 +50,7 @@ describe("searchAtlas", () => {
   it("finds cities by name and alias", () => {
     expect(searchAtlas(states, "Manali")[0]).toMatchObject({ kind: "city", name: "Manali", stateId: "himachal-pradesh" });
     expect(searchAtlas(states, "bombay")[0]).toMatchObject({ name: "Mumbai", live: "mumbai" });
-    expect(searchAtlas(states, "Dzukou")[0]).toMatchObject({ kind: "state", stateId: "nagaland" });
+    expect(searchAtlas(states, "Dzukou")[0]).toMatchObject({ kind: "city", name: "Dzukou Valley", stateId: "nagaland" });
   });
 
   it("finds states by code, capital and what they're famous for", () => {
@@ -69,22 +69,28 @@ describe("searchAtlas", () => {
 
 describe("coverage guard", () => {
   it("flags uncovered destinations with their state", () => {
-    expect(uncoveredPlace("3 days in Shimla, budget 5000")).toMatchObject({ place: "Shimla", stateId: "himachal-pradesh", suggestions: [] });
+    expect(uncoveredPlace("3 days in Gangtok, budget 5000")).toMatchObject({ place: "Gangtok", stateId: "sikkim", suggestions: [] });
+    expect(uncoveredPlace("Dharamshala 3 days")).toMatchObject({ stateId: "himachal-pradesh", suggestions: ["shimla", "manali"] });
     expect(uncoveredPlace("Kerala backwaters trip")).toMatchObject({ place: "Kerala", stateId: "kerala" });
-    expect(uncoveredPlace("leh ladakh bike trip")).toMatchObject({ stateId: "ladakh" });
+    expect(uncoveredPlace("Nubra valley bike trip")).toMatchObject({ stateId: "ladakh", suggestions: ["leh"] });
+    expect(uncoveredPlace("Gulmarg 2 days")).toMatchObject({ stateId: "jammu-and-kashmir", suggestions: ["srinagar"] });
   });
 
   it("suggests the seeded city when the state has one", () => {
-    expect(uncoveredPlace("Rajasthan road trip, 4 din")).toMatchObject({ place: "Rajasthan", suggestions: ["jaipur"] });
-    const hit = uncoveredPlace("Udaipur 2 days")!;
-    expect(hit.suggestions).toEqual(["jaipur"]);
+    const hit = uncoveredPlace("Rajasthan road trip, 4 din")!;
+    expect(hit).toMatchObject({ place: "Rajasthan" });
+    expect(hit.suggestions).toEqual(expect.arrayContaining(["jaipur", "udaipur", "jodhpur", "jaisalmer"]));
     expect(coverageMessage(hit)).toContain("In Rajasthan we can plan Jaipur");
+    expect(uncoveredPlace("Udaipur 2 days")).toBeNull();
+    expect(uncoveredPlace("3 days in Shimla")).toBeNull();
   });
 
   it("never blocks requests for cities we serve or their landmarks", () => {
     expect(uncoveredPlace("Airport se Indiranagar hostel raat 10 baje, 2 din Bangalore ghoomna hai, budget 3000")).toBeNull();
     expect(uncoveredPlace("Majestic se MG Road at 9am")).toBeNull();
     expect(uncoveredPlace("2 days in Jaipur")).toBeNull();
+    expect(uncoveredPlace("leh ladakh bike trip")).toBeNull();
+    expect(uncoveredPlace("Vizag 2 days, RK Beach and Kailasagiri")).toBeNull();
     expect(uncoveredPlace("Delhi trip from airport, budget 4000")).toBeNull();
     expect(uncoveredPlace("Goa beaches 3 days")).toBeNull();
     expect(uncoveredPlace("Fatehpur Sikri day trip")).toBeNull();
@@ -93,7 +99,8 @@ describe("coverage guard", () => {
   });
 
   it("checks a parsed destination on its own", () => {
-    expect(uncoveredDestination("Ooty")).toMatchObject({ place: "Ooty", stateId: "tamil-nadu", suggestions: ["chennai"] });
+    expect(uncoveredDestination("Kodaikanal")).toMatchObject({ place: "Kodaikanal", stateId: "tamil-nadu" });
+    expect(uncoveredDestination("Ooty")).toBeNull();
     expect(uncoveredDestination("Varanasi")).toBeNull();
     expect(uncoveredDestination(null)).toBeNull();
   });

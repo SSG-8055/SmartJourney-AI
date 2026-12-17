@@ -1,5 +1,6 @@
 import type { City, Constraints, Language, Preference, SafetyPref, TimeSlot } from "@/lib/schemas";
 import { cityIn } from "@/lib/seed/cities";
+import { extractTripIntent } from "./tripIntent";
 
 /**
  * Rule-based parser used when no LLM is available (or it fails).
@@ -43,7 +44,7 @@ const ROUTE_STOP_BEFORE = new Set([
 const ROUTE_STOP_AFTER = new Set([
   "at", "by", "around", "before", "after", "tonight", "today", "tomorrow", "kal", "aaj", "cheapest", "fastest", "safest",
   "cheap", "safe", "with", "for", "under", "budget", "on", "ko", "ke", "ki", "mein", "jana", "jaana", "hai", "chahiye",
-  "please", "pls", "using", "via", "tak", "raat", "subah", "shaam", "in", "and", "option", "options", "route", "within",
+  "please", "pls", "using", "via", "tak", "raat", "subah", "shaam", "sham", "in", "and", "option", "options", "route", "within",
   "max", "rs", "inr", "is", "kaise", "kitna", "sabse", "sasta", "jaldi", "quickly", "fast", "asap", "alone", "solo",
 ]);
 
@@ -124,7 +125,7 @@ export function parseBudget(t: string, partySize = 1): number | null {
 }
 
 export function parseTime(t: string): { departAt: string | null; timeSlot: TimeSlot | null } {
-  const isEvening = /\b(raat|night|tonight|shaam|evening)\b/.test(t);
+  const isEvening = /\b(raat|night|tonight|shaam|sham|evening)\b/.test(t);
   const isMorning = /\b(subah|morning|savere|sawere)\b/.test(t);
   const isAfternoon = /\b(dopahar|afternoon|noon)\b/.test(t);
 
@@ -213,9 +214,12 @@ export function parseWomenOnly(t: string): boolean {
   return new RegExp(String.raw`\b(?:(?:only|sirf|with)\s+${group}|${group}(?:[- ]only|\s+ke saath))\b`).test(t);
 }
 
-/** The destination's city wins ("Hyderabad to Varanasi" → varanasi), then any city named, then the app's hint. */
+/**
+ * The destination's city wins ("Hyderabad to Varanasi" → varanasi), then the city a
+ * directional phrase names ("sightseeing in Pune"), then any city named, then the app's hint.
+ */
 export function parseCity(t: string, hint: City | null, destinationText: string | null = null): City {
-  return cityIn(destinationText) ?? cityIn(t) ?? hint ?? "bengaluru";
+  return cityIn(destinationText) ?? cityIn(extractTripIntent(t).destinationText) ?? cityIn(t) ?? hint ?? "bengaluru";
 }
 
 function cleanPlace(words: string[]): string | null {

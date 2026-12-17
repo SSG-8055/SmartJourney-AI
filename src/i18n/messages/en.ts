@@ -40,10 +40,68 @@ export const en = {
     serverEnglish: null as string | null,
   },
   home: {
-    badge: "Now in 11 Indian cities",
+    badge: (cities: number) => `Plan & Move in ${cities} cities`,
+    tagline: "Neutral · Budget-first · Hinglish ready",
     title: "Kahaan jaana hai?",
     lede: "Tell us the trip in one line. We plan the days, pick the cheapest sensible way to get around, explain why — and find someone to split the ride with.",
+    chips: {
+      commission: "₹0 commission",
+      night: "Night rules after 21:00",
+      co2: "CO₂ compared vs cab",
+    },
+    seeHow: "See how it works ↓",
+    examples: {
+      heading: "Try an example",
+      note: "One tap opens the plan. The example is sent in English or Hinglish.",
+      plan: (label: string) => `Plan this example: ${label}`,
+      items: {
+        mumbai: "Mumbai · 2 days, ₹5,000 (Hinglish)",
+        hyderabad: "Hyderabad · food and history, 2 days, ₹4,000",
+        varanasi: "Varanasi · ghats, 2 days, ₹3,000",
+      },
+    },
+    sample: {
+      label: "Sample comparison preview",
+      kicker: "Illustrative sample",
+      route: "MG Road → Indiranagar",
+      time: "9:40 pm",
+      minutes: (n: number) => `${n} min`,
+      best: "Best pick",
+      faster: "Faster",
+      saves: "Saves ₹105–278 vs cab · main-road route",
+      official: "Official notified meter tariff",
+      split: "Split the fare with Match",
+      footer: "SmartJourney explains every ranking",
+      tryMove: "Try Move →",
+    },
     howHeading: "How it works",
+    howTitle: "From one sentence to your smartest ride.",
+    howBody: "A quick 4-step look at how SmartJourney turns everyday travel decisions into clear, budget-first recommendations.",
+    steps: [
+      {
+        title: "Ask in one sentence",
+        brief: "Type your trip naturally in English or Hinglish — include your budget, days, and travel time.",
+        tag: "e.g. “2 days Bengaluru, ₹3000”",
+      },
+      {
+        title: "Get a priced day plan",
+        brief: "SmartJourney builds an itinerary with every cost totalled in code. Drag the budget slider to re-optimise.",
+        tag: "₹ diff updates instantly",
+      },
+      {
+        title: "Compare every mode",
+        brief: "See metro, bus, auto, cab and walking ranked side by side on fare, minutes, est. traffic, CO₂ and night rules.",
+        tag: "Clear reason for #1",
+      },
+      {
+        title: "Split the ride",
+        brief: "Find students heading the same leg within ±20 min and share the fare. First names only, public pickup points. Bengaluru demo.",
+        tag: "18+ & masked requests",
+      },
+    ],
+    inShortLabel: "In short:",
+    inShort: "Code owns every rupee, minute, and gram of CO₂ — the AI simply understands your sentence and explains the winner in plain language.",
+    trySample: "Try a sample plan →",
     stops: {
       plan: {
         line: "One sentence in, a day-by-day plan out.",
@@ -58,10 +116,52 @@ export const en = {
         body: "Find students heading the same way within minutes of you. First name and college only, masked requests, public pickup points.",
       },
     },
+    modulesKicker: "One app, three tools",
+    modules: {
+      plan: {
+        stat: "Every ₹ recalculated",
+        bullets: ["Hinglish & English parser", "Deterministic cost totals", "Budget slider shows the diff"],
+      },
+      move: {
+        stat: "Ranked by ₹ + time + CO₂",
+        bullets: ["Official & ~est. fare labels", "Time-of-day est. traffic", "Night rules after 21:00"],
+      },
+      match: {
+        stat: "Bengaluru demo",
+        bullets: ["First name & college only", "Opt-in same-gender filter", "Public pickup points & report"],
+      },
+    },
     open: (name: string) => `Open ${name}`,
+    coverage: {
+      kicker: "Where it works today",
+      title: "Coverage, counted from our data",
+      body: "These numbers are read from the city data bundled with the app, not typed in by hand.",
+      cities: (n: number) => `${n} ${n === 1 ? "city" : "cities"}`,
+      planBody: "Day-by-day plans from seeded places and landmarks.",
+      moveBody: "Rides ranked between seeded landmarks, using fare tables and cached road times.",
+      matchBody: (cities: string) => `Only in ${cities}, with fictional demo profiles — not real people.`,
+      demo: "Demo data — fictional",
+      counts: (landmarks: number, places: number) => `${landmarks} landmarks · ${places} places`,
+      listLabel: "Cities you can plan in and compare rides",
+      limits:
+        "Within each city we cover seeded landmarks and places, not every street or address. Travel between cities isn't planned. Fares use official tariffs where published, otherwise ~₹ est.; traffic is est. traffic, not live data.",
+    },
+    refereeKicker: "Built for everyday India",
     refereeTitle: "A referee, not a reseller.",
     refereeBody:
       "We don't sell tickets or take a cut from any operator. The AI reads your request and writes the explanation; fares, minutes and CO2 come from published tariffs and tested code. Anything estimated is marked",
+    compareNow: "Compare rides now",
+    exploreMatch: "Explore ride Match",
+    pillars: [
+      { title: "₹0 commission", desc: "We don’t sell tickets or take a cut from any operator." },
+      { title: "Transparent estimates", desc: "Official tariffs where available; estimates clearly tagged ~₹ est." },
+      { title: "Night rules by default", desc: "Long walks and late buses rank lower automatically after 21:00." },
+      { title: "Privacy-first Match", desc: "First name only, masked connect, and public pickup landmarks." },
+    ],
+    ctaTitle: "Ready to plan your next trip?",
+    ctaBody: "No account needed: plan, compare and split rides as a guest.",
+    signup: "Plan my trip →",
+    login: "Log in",
     points: [
       "Hinglish and English understood",
       "Night rules after 21:00: long walks and late buses rank lower",
@@ -70,6 +170,11 @@ export const en = {
     ],
   },
   prompt: {
+    speak: "Speak",
+    stop: "Stop",
+    listening: "Listening… your browser's speech service turns your voice into text.",
+    micBlocked: "Microphone access is blocked. Allow it in the browser, or type instead.",
+    voiceFailed: "Didn't catch that. Try again, or type instead.",
     label: "Describe your trip",
     placeholder: "Where, when, how much? Hinglish ya English — dono chalega.",
     submit: "Plan my trip",
@@ -110,6 +215,9 @@ export const en = {
     late_night: "Late night",
   } as Record<string, string>,
   plan: {
+    share: "Share on WhatsApp",
+    shareTotal: (inr: string) => `Trip total: ${inr}`,
+    shareEstimates: "Fares and costs include estimates.",
     title: "Plan",
     lede: "Describe the trip in one line — city, days, budget, preferences for night travel, and interests.",
     parseError: "Couldn't read that request",
@@ -146,7 +254,7 @@ export const en = {
   },
   totals: {
     title: "Trip total",
-    activities: "Activities & food",
+    activities: "Stay, activities & food",
     transport: "Getting around",
     group: (people: number) =>
       people > 1 ? `Total for ${people} people: entry and food for each person, plus each ride's full fare.` : "Total for 1 person.",
@@ -181,7 +289,22 @@ export const en = {
     savedLeg: (inr: string) => `saved ${inr}`,
   },
   move: {
+    times: {
+      title: "Leave at a better time?",
+      better: (at: string, time: string | null, inr: string | null) =>
+        `Leaving at ${at} could be ${[time && `${time} faster`, inr && `${inr} cheaper`].filter(Boolean).join(" and ")}.`,
+      none: "No clearly better time close to this one.",
+      night: "A time after dark may be quicker or cheaper, but night rules are on, so we don't suggest it.",
+      note: "Our pick at each time, using est. traffic. Tap a time to compare all rides.",
+    },
+    lateTitle: "Travelling late?",
+    lateBody: "Send this ride to someone you trust. 112 is India's emergency number.",
+    shareRide: "Share my ride",
+    call112: "Call 112",
+    rideMessage: (mode: string, from: string, to: string, time: string, fare: string) =>
+      `I'm taking ${mode} from ${from} to ${to}, leaving at ${time}. Fare ${fare}. I'll message you when I reach.`,
     title: "Move",
+    city: "City",
     lede: "Every way to make one trip, ranked on fare, time, estimated traffic and CO2 — with the reason for our pick.",
     fewPlaces: "Couldn't load the full place list — showing the main Bengaluru stops.",
     nightRules: "Night rules",

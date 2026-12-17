@@ -17,17 +17,43 @@ export const CITY_EMOJI: Record<City, string> = {
   varanasi: "🪔",
   goa: "🏝️",
   mysuru: "👑",
+  pune: "🏯",
+  kochi: "⛵",
+  udaipur: "🛶",
+  amritsar: "🙏",
+  rishikesh: "🧘",
+  puducherry: "🥐",
+  ahmedabad: "🪁",
+  lucknow: "🍢",
+  chandigarh: "🌹",
+  ooty: "🚂",
+  shimla: "🏔️",
+  manali: "❄️",
+  darjeeling: "🍵",
+  jodhpur: "🔵",
+  jaisalmer: "🐪",
+  hampi: "🪨",
+  madurai: "🛕",
+  thiruvananthapuram: "🌴",
+  bhubaneswar: "⛩️",
+  guwahati: "🦏",
+  indore: "🍛",
+  visakhapatnam: "⚓",
+  srinagar: "🛶",
+  leh: "☸️",
 };
 
 export const LIVE_CITIES = Object.keys(CITY_INFO) as City[];
 
-/** Horizontal, scrollable radio group of the 11 seeded cities. */
+/** Horizontal, scrollable radio group of the seeded cities. */
 export function CityChips({ value, onChange, label }: { value: City; onChange: (c: City) => void; label?: string }) {
   const { t } = useI18n();
   return (
-    <fieldset>
+    // min-w-0: a fieldset otherwise grows to fit every chip, widening the page instead of scrolling the row.
+    <fieldset className="min-w-0">
       <legend className="mb-1 block text-sm font-medium text-ink-soft">{label ?? t.ui.city}</legend>
-      <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+      {/* relative: keeps the visually hidden radios inside the scroll row, so they can't widen the page. */}
+      <div className="no-scrollbar relative -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {LIVE_CITIES.map((c, i) => {
           const active = c === value;
           return (

@@ -20,7 +20,7 @@
 
 ```bash
 npm install -g oxcode-ai   # Node.js 18+
-cd SmartJourney-AI
+cd Rack-it-Up
 oxcode                     # first run asks you to sign in
 ```
 
@@ -28,7 +28,7 @@ oxcode                     # first run asks you to sign in
 
 1. Open the repo folder and start OxCode.
 2. Turn on the `smartjourney-rules` skill (OxCode → "Skills and Plugins"; automatic skill selection is off by default) so it follows the house rules.
-3. Give it one task from [docs/TASKS.md](TASKS.md) at a time, for example:
+3. Give it one task at a time, for example:
    - "Add Vitest cases for `src/features/transport` fare edge cases. Don't change any UI."
    - "`/debug` why `pnpm build` warns about X."
    - "`/security` review `src/app/api/auth/**`."
