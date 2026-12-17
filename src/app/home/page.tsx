@@ -21,10 +21,10 @@ const GAMES = [
 ] as const;
 
 const STEPS = [
-  { num: "01", accent: "bg-auto text-on-auto", ring: "border-auto-deep/40" },
-  { num: "02", accent: "bg-metro text-white", ring: "border-metro/40" },
-  { num: "03", accent: "bg-night text-on-night", ring: "border-ink/30" },
-  { num: "04", accent: "bg-leaf text-white", ring: "border-leaf/40" },
+  { num: "01", accent: "bg-metro-soft text-metro", ring: "border-line" },
+  { num: "02", accent: "bg-metro-soft text-metro", ring: "border-line" },
+  { num: "03", accent: "bg-metro-soft text-metro", ring: "border-line" },
+  { num: "04", accent: "bg-metro-soft text-metro", ring: "border-line" },
 ] as const;
 
 const MODULES = [
@@ -75,8 +75,8 @@ export default async function Home() {
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden rounded-[28px] border border-line bg-card p-6 shadow-[0_20px_50px_-28px_rgba(23,18,43,0.18)] sm:p-10">
         <div aria-hidden className="sj-blob -left-24 -top-24 h-72 w-72 bg-[#f47230]" />
-        <div aria-hidden className="sj-blob -bottom-28 left-1/3 h-72 w-72 bg-[#5b2cc9] [animation-delay:-5s]" />
-        <div aria-hidden className="sj-blob -right-10 top-1/3 h-64 w-64 bg-[#117045] [animation-delay:-9s]" />
+        <div aria-hidden className="sj-blob -bottom-28 left-1/3 h-72 w-72 bg-metro [animation-delay:-5s]" />
+        <div aria-hidden className="sj-blob -right-10 top-1/3 h-64 w-64 bg-[#a78bfa] [animation-delay:-9s]" />
 
         {/* Sleek gliding airplane above the hero */}
         <div className="relative z-10 -mx-2 -mt-2 mb-3 overflow-hidden">
@@ -204,16 +204,16 @@ export default async function Home() {
       <section aria-label={H.inNumbers} className="reveal space-y-5">
         <dl className="stagger grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
-            { n: stats.liveCities, l: H.stats[0], c: "bg-auto text-on-auto" },
-            { n: stats.states + stats.uts, l: H.stats[1], c: "bg-metro text-white" },
-            { n: stats.cities, l: H.stats[2], c: "bg-leaf text-white" },
-            { n: 0, l: H.stats[3], c: "bg-night text-on-night border border-line/80", prefix: "₹" },
+            { n: stats.liveCities, l: H.stats[0], c: "" },
+            { n: stats.states + stats.uts, l: H.stats[1], c: "" },
+            { n: stats.cities, l: H.stats[2], c: "" },
+            { n: 0, l: H.stats[3], c: "", prefix: "₹" },
           ].map((x) => (
-            <div key={x.l} className={`rounded-[22px] p-5 shadow-[0_16px_40px_-28px_rgba(23,18,43,0.45)] ${x.c}`}>
+            <div key={x.l} className={`rounded-[22px] border border-line bg-card p-5 text-ink shadow-[var(--sj-lift)] ${x.c}`}>
               <dd className="font-display text-4xl font-extrabold sm:text-5xl">
                 <CountUp to={x.n} prefix={x.prefix ?? ""} />
               </dd>
-              <dt className="mt-1 text-xs font-bold uppercase tracking-[0.1em] opacity-85">{x.l}</dt>
+              <dt className="mt-1 text-xs font-bold uppercase tracking-[0.1em] text-ink-soft">{x.l}</dt>
             </div>
           ))}
         </dl>
@@ -250,8 +250,8 @@ export default async function Home() {
               <li key={g.tab}>
                 <Link
                   href={`/explore?tab=${g.tab}`}
-                  className="press group flex h-full flex-col rounded-2xl border-2 border-ink bg-paper p-3.5 transition hover:-translate-y-1"
-                  style={{ boxShadow: `4px 4px 0 0 ${g.accent}` }}
+                  className="press group flex h-full flex-col rounded-2xl border border-line bg-card p-3.5 transition hover:-translate-y-1"
+                  style={{ boxShadow: "var(--sj-lift)" }}
                 >
                   <span aria-hidden className="text-2xl transition-transform group-hover:scale-125">{g.emoji}</span>
                   <span className="mt-1 font-display text-sm font-extrabold">{H.games[g.tab].title}</span>
