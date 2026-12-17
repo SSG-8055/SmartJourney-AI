@@ -9,8 +9,9 @@ import { CITY_INFO } from "@/lib/seed/cities";
 import { useI18n } from "@/i18n/client";
 import { cityName } from "@/i18n/names";
 import { isBoolean, isString, useStored } from "../explore/useStored";
-import { MOTION_COOKIE } from "../motion/lessMotion";
-import { LanguagePicker, THEME_EVENT } from "../site/Preferences";
+import { MOTION_COOKIE, MOTION_EVENT } from "../motion/lessMotion";
+import { switchTheme, THEME_EVENT } from "../motion/switchTheme";
+import { LanguagePicker } from "../site/Preferences";
 
 const FALSE = false;
 const CITIES = Object.keys(CITY_INFO) as City[];
@@ -54,8 +55,8 @@ const subscribeTheme = (cb: () => void) => {
 };
 const readMotion = () => document.documentElement.dataset.motion === "reduce";
 const subscribeMotion = (cb: () => void) => {
-  window.addEventListener("sj-motion-change", cb);
-  return () => window.removeEventListener("sj-motion-change", cb);
+  window.addEventListener(MOTION_EVENT, cb);
+  return () => window.removeEventListener(MOTION_EVENT, cb);
 };
 
 function Card({ title, emoji, children }: { title: string; emoji: string; children: ReactNode }) {
@@ -81,21 +82,17 @@ export function Settings({ theme, user, features }: {
   const S = t.settings;
 
   function setTheme(v: "light" | "dark" | "device") {
-    if (v === "device") {
-      delete document.documentElement.dataset.theme;
-      setCookie(THEME_COOKIE, "", 0);
-    } else {
-      document.documentElement.dataset.theme = v;
-      setCookie(THEME_COOKIE, v);
-    }
-    window.dispatchEvent(new Event(THEME_EVENT));
+    if (v === "device") setCookie(THEME_COOKIE, "", 0);
+    else setCookie(THEME_COOKIE, v);
+    // Also recolours the live background and the phone's browser bar.
+    switchTheme(v === "device" ? null : v, document.activeElement);
   }
 
   function setReduced(on: boolean) {
     if (on) document.documentElement.dataset.motion = "reduce";
     else delete document.documentElement.dataset.motion;
     setCookie(MOTION_COOKIE, on ? "reduce" : "", on ? YEAR : 0);
-    window.dispatchEvent(new Event("sj-motion-change"));
+    window.dispatchEvent(new Event(MOTION_EVENT));
   }
 
   function exportData() {

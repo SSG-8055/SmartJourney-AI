@@ -6,6 +6,7 @@ describe("parseMoveParams", () => {
   it("reads the Plan Compare link params", () => {
     expect(parseMoveParams({ from: "majestic", to: "mg_road", at: "09:30", party: "6", pref: "cheapest", safety: "standard" })).toEqual({
       city: "bengaluru",
+      cityInvalid: false,
       from: "majestic",
       to: "mg_road",
       at: "09:30",
@@ -22,15 +23,9 @@ describe("parseMoveParams", () => {
     expect(parseMoveParams({ party: "2.5" }).partySize).toBe(1);
     expect(parseMoveParams({ party: "-3" }).partySize).toBe(1);
     expect(parseMoveParams({ pref: "safest" }).preference).toBe("safest");
-  });
-
-  it("picks the city from the link or infers it from the landmark", () => {
-    const cityOf = (id: string) => (id.startsWith("del_") ? "delhi" : id.startsWith("jai_") ? "jaipur" : id === "majestic" ? "bengaluru" : null);
-    expect(parseMoveParams({ from: "del_airport", to: "del_red_fort" }, cityOf)).toMatchObject({ city: "delhi", from: "del_airport", to: "del_red_fort" });
-    expect(parseMoveParams({ city: "jaipur" }, cityOf)).toMatchObject({ city: "jaipur", from: "jai_airport", to: "jai_hawa_mahal" });
-    // Endpoints from another city fall back to the chosen city's default leg.
-    expect(parseMoveParams({ city: "jaipur", from: "majestic", to: "del_airport" }, cityOf)).toMatchObject({ city: "jaipur", from: "jai_airport" });
+    expect(parseMoveParams({ city: "varanasi" }).city).toBe("varanasi");
     expect(parseMoveParams({ city: "atlantis" }).city).toBe("bengaluru");
+    expect(parseMoveParams({ from: "../x" }).from).toBeNull();
   });
 });
 

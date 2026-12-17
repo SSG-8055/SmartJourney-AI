@@ -4,6 +4,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import type { AtlasState } from "@/features/explore/atlas";
 import { searchAtlas, type SearchHit } from "@/features/explore/search";
 import { flattenCities } from "@/features/explore/shared";
+import { destinationLabels } from "./destinationLabels";
 import { atlasEn, cityLabel } from "@/i18n/atlas/display";
 import { regionColor, regionInk } from "./regionStyle";
 import { useI18n } from "@/i18n/client";
@@ -71,7 +72,7 @@ export function AtlasSearch({ states, onSelect }: { states: AtlasState[]; onSele
 
   return (
     <div className="relative w-full max-w-xl">
-      <div className="flex items-center gap-2 rounded-full border-2 border-ink bg-card px-4 py-2.5 shadow-[4px_4px_0_0_var(--color-metro)] focus-within:shadow-[2px_2px_0_0_var(--color-metro)] transition-shadow">
+      <div className="flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2.5 shadow-[var(--sj-lift)] focus-within:border-metro/50 focus-within:shadow-[var(--sj-lift-hover)] transition-shadow">
         <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-metro" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
@@ -96,7 +97,7 @@ export function AtlasSearch({ states, onSelect }: { states: AtlasState[]; onSele
             if (e.key === "ArrowDown") {
               e.preventDefault();
               setOpen(true);
-              setActive((a) => Math.min(a + 1, hits.length - 1));
+              setActive((a) => Math.max(0, Math.min(a + 1, hits.length - 1)));
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActive((a) => Math.max(a - 1, 0));
@@ -152,7 +153,7 @@ export function AtlasSearch({ states, onSelect }: { states: AtlasState[]; onSele
                 </span>
                 <span className="block truncate text-xs text-ink-soft">{localSub(h, t, byId.get(h.stateId))}</span>
               </span>
-              {h.live ? <span className="shrink-0 rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-bold text-leaf">{S.ridesPriced}</span> : null}
+              {h.live ? <span className="shrink-0 rounded-full bg-leaf-soft px-2 py-0.5 text-[10px] font-bold text-leaf">{destinationLabels[locale].transport}</span> : null}
             </li>
           ))}
         </ul>

@@ -25,7 +25,7 @@ it("lists all 36 states and union territories with stats", async () => {
   expect(res.status).toBe(200);
   const body = await res.json();
   expect(body.states).toHaveLength(36);
-  expect(body.stats).toMatchObject({ states: 28, uts: 8, liveCities: 11 });
+  expect(body.stats).toMatchObject({ states: 28, uts: 8, liveCities: 35 });
   expect(res.headers.get("cache-control")).toContain("max-age");
 });
 
@@ -45,17 +45,18 @@ it("returns one state, searches, filters by region and rejects bad input", async
 });
 
 it("refuses uncovered destinations with 422 and structured details", async () => {
-  const res = await parseText("3 days in Shimla, budget 5000");
+  const res = await parseText("3 days in Gangtok, budget 5000");
   expect(res.status).toBe(422);
   const body = await res.json();
   expect(body.error).toMatchObject({
     code: "city_not_covered",
-    details: { place: "Shimla", stateId: "himachal-pradesh", stateName: "Himachal Pradesh" },
+    details: { place: "Gangtok", stateId: "sikkim", stateName: "Sikkim", suggestions: [] },
   });
   expect(body.error.message).toContain("isn't covered");
 
-  const ooty = await (await parseText("Bangalore to Ooty, 2 days")).json();
-  expect(ooty.error?.details).toMatchObject({ place: "Ooty", suggestions: ["chennai"] });
+  const munnar = await (await parseText("Bangalore to Munnar, 2 days")).json();
+  expect(munnar.error?.details).toMatchObject({ place: "Munnar", stateId: "kerala" });
+  expect(munnar.error.details.suggestions).toEqual(expect.arrayContaining(["kochi", "thiruvananthapuram"]));
 });
 
 it("still parses covered trips normally", async () => {
@@ -66,8 +67,7 @@ it("still parses covered trips normally", async () => {
   expect(jaipur.constraints.city).toBe("jaipur");
 });
 
-it("reports atlas coverage on /api/health", async () => {
+it("reports every priced city on /api/health", async () => {
   const body = await health().json();
-  expect(body.cities).toHaveLength(11);
-  expect(body.atlas).toMatchObject({ states: 28, uts: 8 });
+  expect(body.cities).toBe(35);
 });

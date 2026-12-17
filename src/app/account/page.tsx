@@ -1,14 +1,28 @@
 import { redirect } from "next/navigation";
 import { Button, ButtonLink, Card } from "@/components/ui";
+import { pickDefaultLeg, type Leg } from "@/components/account/preferences/storage";
+import { TravelPreferences } from "@/components/account/preferences/TravelPreferences";
 import { SessionSync } from "@/components/site/SessionSync";
 import { currentUser } from "@/lib/accounts/session";
 import { signOut } from "./actions";
 import { getMessages } from "@/i18n/server";
+import { City } from "@/lib/schemas";
+import { getLandmarks } from "@/lib/seed/load";
 
 export async function generateMetadata() {
   return { title: (await getMessages()).t.titles.account };
 }
 export const dynamic = "force-dynamic";
+
+/** The leg Move picks for each city, so "Compare rides with these defaults" opens a matching from/to pair. */
+function defaultLegs(): Partial<Record<City, Leg>> {
+  const legs: Partial<Record<City, Leg>> = {};
+  for (const city of City.options) {
+    const leg = pickDefaultLeg(getLandmarks(city));
+    if (leg) legs[city] = leg;
+  }
+  return legs;
+}
 
 export default async function AccountPage() {
   const user = await currentUser();
@@ -18,11 +32,11 @@ export default async function AccountPage() {
 
   return (
     <Card className="sj-rise mx-auto max-w-lg space-y-6 overflow-hidden p-0">
-      <SessionSync signedIn />
+      <SessionSync username={user.username} />
       <div className="relative bg-night p-6 text-on-night sm:p-8">
-        <div aria-hidden className="sj-blob -right-10 -top-16 h-56 w-56 bg-[#e0569b]" />
+        <div aria-hidden className="sj-blob -right-10 -top-16 h-56 w-56 bg-metro" />
         <div className="relative flex items-center gap-4">
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-metro to-[#e0569b] font-display text-2xl font-extrabold text-white">
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-metro to-metro font-display text-2xl font-extrabold text-white">
             {name.slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0">
@@ -45,10 +59,13 @@ export default async function AccountPage() {
           <dd className="text-sm">{A.syncedBody}</dd>
         </div>
       </dl>
-      <div className="flex flex-wrap gap-3 px-6 pb-6 sm:px-8 sm:pb-8">
+      <div className="flex flex-wrap gap-3 px-6 sm:px-8">
         <ButtonLink href="/dashboard" variant="primary">{A.dashboard}</ButtonLink>
         <ButtonLink href="/plan">{A.plan}</ButtonLink>
         <form action={signOut}><Button type="submit" variant="danger">{A.signOut}</Button></form>
+      </div>
+      <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+        <TravelPreferences legs={defaultLegs()} />
       </div>
     </Card>
   );

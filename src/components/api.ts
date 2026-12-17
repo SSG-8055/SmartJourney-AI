@@ -4,7 +4,7 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
   readonly fallbackUsed: boolean;
-  /** Optional structured context from the server, e.g. the state for `city_not_covered`. */
+  /** Optional, non-sensitive context from the server (e.g. the coverage suggestion). */
   readonly details: Record<string, unknown> | null;
   constructor(message: string, status: number, code: string, fallbackUsed = false, details: Record<string, unknown> | null = null) {
     super(message);
@@ -27,7 +27,7 @@ function readError(json: unknown): { code: string; message: string; fallbackUsed
   if (!err || typeof err !== "object") return null;
   const e = err as { code?: unknown; message?: unknown; details?: unknown };
   return {
-    details: e.details && typeof e.details === "object" ? (e.details as Record<string, unknown>) : null,
+    details: e.details && typeof e.details === "object" && !Array.isArray(e.details) ? (e.details as Record<string, unknown>) : null,
     code: typeof e.code === "string" ? e.code : "error",
     message: typeof e.message === "string" ? e.message : "Something went wrong",
     fallbackUsed: (json as { fallbackUsed?: unknown }).fallbackUsed === true,

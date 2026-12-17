@@ -1,29 +1,33 @@
 import { NextResponse } from "next/server";
-import { AI_KEY_ENVS, demoMode, providerSummary } from "@/lib/ai/providers";
-import { googleEnabled } from "@/lib/accounts/google";
 import { accountsEnabled } from "@/lib/accounts/store";
-import { atlasStats } from "@/features/explore";
-import { City } from "@/lib/schemas";
+import { healthMode, primaryProvider, readiness } from "./diagnostics";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/**
+ * Minimal, truthful health: readiness (seed + fallback planner), commit, planner mode,
+ * accounts on/off, city count. Never lists env var names or values.
+ * `provider`, `fallbackProvider`, `demoMode` and `envPresent` stay only for the frozen
+ * HealthResponse contract: `fallbackProvider` is always null and `envPresent` always {}.
+ */
 export function GET() {
-  const envPresent: Record<string, boolean> = {};
-  for (const k of [...AI_KEY_ENVS, "AI_PROVIDER", "AI_MODEL", "ORS_API_KEY", "AUTH_DATABASE_URL", "AUTH_DATABASE_TOKEN", "TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "AUTH_URL"]) envPresent[k] = Boolean(process.env[k]);
-  return NextResponse.json({
-    ok: true,
-    ...providerSummary(),
-    demoMode: demoMode(),
-    // True only when the accounts database is configured (Vercel needs a libsql:// URL plus a token).
-    accounts: accountsEnabled(),
-    // "Continue with Google" works only with GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET and the accounts database.
-    google: googleEnabled(),
-    // Cities with full Plan → Move → Match pricing, and the Explore India atlas size.
-    cities: City.options,
-    atlas: atlasStats(),
-    commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
-    envPresent,
-    time: new Date().toISOString(),
-  });
+  const { ok, cities } = readiness();
+  const mode = healthMode();
+  return NextResponse.json(
+    {
+      ok,
+      commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
+      mode,
+      // True only when the accounts database is configured (Vercel needs a libsql:// URL plus a token).
+      accounts: accountsEnabled(),
+      cities,
+      time: new Date().toISOString(),
+      demoMode: mode === "demo",
+      provider: primaryProvider(mode),
+      fallbackProvider: null,
+      envPresent: {},
+    },
+    { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
+  );
 }

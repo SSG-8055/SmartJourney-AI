@@ -96,5 +96,5 @@ export function coverageMessage(hit: CoverageHit): string {
   const nearby = hit.suggestions.length
     ? ` In ${hit.stateName} we can plan ${hit.suggestions.map((c) => CITY_INFO[c].label).join(" or ")}.`
     : "";
-  return `${where} isn't covered for ride pricing yet, so we won't guess fares there.${nearby} Cities with full Plan → Move → Match: ${covered}.`;
+  return `${where} isn't covered for ride pricing yet, so we won't guess fares there.${nearby} Cities we can plan and compare rides in: ${covered}.`;
 }
